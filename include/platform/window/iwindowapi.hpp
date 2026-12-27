@@ -17,6 +17,7 @@ namespace window{
     struct monitor_key_t : odin5::util::type_safe_int32_wrapper<monitor_key_t> { using odin5::util::type_safe_int32_wrapper<monitor_key_t>::type_safe_int32_wrapper; };
 
     struct window_create_info {
+        std::string icon_path {""};
         std::string window_name {"ODIN"};
         glm::ivec2 window_size {1000, 1000};
         glm::ivec2 window_pos {100, 100};
@@ -45,6 +46,7 @@ namespace window{
             constexpr_window_interface_spec::template has_method<decltype(&window_interface_spec::set_fullscreen_mode), void, window_key_t, window::enm::fullscreen_mode_t>::v and
             constexpr_window_interface_spec::template has_method<decltype(&window_interface_spec::set_decorated), void, window_key_t, bool>::v and
             constexpr_window_interface_spec::template has_method<decltype(&window_interface_spec::set_decoration_preference), void, window_key_t, bool>::v and
+            constexpr_window_interface_spec::template has_method<decltype(&window_interface_spec::set_window_icon), void, window_key_t, std::string_view>::v and
             constexpr_window_interface_spec::template has_method<decltype(&window_interface_spec::get_main_monitor), monitor_key_t>::v and
             constexpr_window_interface_spec::template has_method<decltype(&window_interface_spec::get_monitor_size), glm::ivec2, monitor_key_t>::v and
             constexpr_window_interface_spec::template has_method<decltype(&window_interface_spec::get_monitor_position), glm::ivec2, monitor_key_t>::v and
@@ -73,10 +75,10 @@ namespace window{
     template <class window_interface_spec>
     concept i_window_api_v = i_window_api<window_interface_spec>::v;
 
-    template <i_window_api_v window_api_spec>
-    class window_api : public window_api_spec {
-        using window_api_spec::window_api_spec;
-    };
+    // template <i_window_api_v window_api_spec>
+    // class window_api : public window_api_spec {
+    //     using window_api_spec::window_api_spec;
+    // };
 }
 }
 }

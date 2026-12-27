@@ -1,0 +1,13 @@
+# ninja log v7
+32	1779	8201180718032727	CMakeFiles/odin.dir/src/core/math/spatial.cpp.obj	f1b6b46e0988c839
+17	3553	8201180717882725	CMakeFiles/odin.dir/src/main/impl.cpp.obj	17e9fcd499af54e0
+29	4422	8201180717997723	CMakeFiles/odin.dir/src/core/file.cpp.obj	dcfc6692fd742124
+28	1407	8201182239117416	CMakeFiles/odin.dir/src/core/math/spatial.cpp.obj	ae7fe13a7902d0ae
+32	1518	8201182239157433	CMakeFiles/odin.dir/src/engine/runtimemanager.cpp.obj	a481882a92b300c6
+14	3113	8201182238967429	CMakeFiles/odin.dir/src/main/impl.cpp.obj	2798560b19135917
+24	3995	8201182239077420	CMakeFiles/odin.dir/src/core/file.cpp.obj	81558666c5c9d753
+20	4175	8201182239027416	CMakeFiles/odin.dir/src/platform/window/glfwwindowapi.cpp.obj	d9ac992663b19f7b
+10	4548	8201182238932518	CMakeFiles/odin.dir/src/main/main.cpp.obj	f0daa33f2b195832
+37	6055	8201182239197423	CMakeFiles/odin.dir/src/engine/renderingmanager.cpp.obj	8beedfb3c7aac808
+17	9689	8201182238997431	CMakeFiles/odin.dir/src/platform/graphics/vulkangraphicsapi.cpp.obj	6329bff2fa04a2b8
+9689	10009	8201182335721041	odin.exe	6bc77f0e11e14477

@@ -1,0 +1,7 @@
+{
+	"InstallScripts" : 
+	[
+		"C:/ZedProjects/odin5/build-asan/cmake_install.cmake"
+	],
+	"Parallel" : false
+}

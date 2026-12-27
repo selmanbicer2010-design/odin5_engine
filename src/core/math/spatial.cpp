@@ -34,8 +34,5 @@ glm::mat4 odin5::math::spatial::camera_3d::view() {
 
 glm::mat4 odin5::math::spatial::camera_3d::proj() {
     glm::mat4 proj = glm::perspective(fov, aspect, near_plane, far_plane);
-    if constexpr (odin5::platform::graphics::enm::active_graphics_api == odin5::platform::graphics::enm::graphics_api_identifiers::vulkan) {
-        proj[1][1] *= -1.f;
-    }
     return proj;
 }

@@ -1,0 +1,12 @@
+prefix=${pcfiledir}/../..
+includedir=${prefix}/../include
+libdir=${prefix}/lib
+
+Name: simdutf
+Description: Fast Unicode validation, transcoding and processing
+URL: 
+Version: 9.5.1
+Cflags: "-I${includedir}" 
+Libs: "-L${libdir}" -lsimdutf
+
+

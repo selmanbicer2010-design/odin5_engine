@@ -1,7 +1,9 @@
 #pragma once
 #include <glm/ext/vector_float4.hpp>
 #include <string>
+#include "core/image.hpp"
 #include "core/math/spatial.hpp"
+#include "core/mesh.hpp"
 #include "core/utilities.hpp"
 #include "platform/window/windowapi.hpp"
 #include <glm/glm.hpp>
@@ -28,10 +30,12 @@ namespace graphics{
 
     };
 
-    struct mesh_idx_t : odin5::util::type_safe_int32_wrapper<mesh_idx_t> { using odin5::util::type_safe_int32_wrapper<mesh_idx_t>::type_safe_int32_wrapper; };
+    struct mesh_idx_t : odin5::util::type_safe_int32_wrapper<mesh_idx_t> { using type_safe_int32_wrapper::type_safe_int32_wrapper; };
+    struct image_idx_t : odin5::util::type_safe_int32_wrapper<image_idx_t> { using type_safe_int32_wrapper::type_safe_int32_wrapper; };
 
     struct draw_info_3d {
         mesh_idx_t mesh_idx;
+        image_idx_t image_idx;
     };
 
     using draw_3d_submit_info_t = std::vector<draw_info_3d>;
@@ -52,16 +56,17 @@ namespace graphics{
             constexpr_graphics_interface_spec::template has_method<decltype(&graphics_interface_spec::set_clear_color), void, surface_key_t, glm::vec4>::v and
             constexpr_graphics_interface_spec::template has_method<decltype(&graphics_interface_spec::draw), void, surface_key_t, draw_3d_submit_info_constref_t>::v and
             constexpr_graphics_interface_spec::template has_method<decltype(&graphics_interface_spec::framebuffer_resized), void, surface_key_t>::v and
-            constexpr_graphics_interface_spec::template has_method<decltype(&graphics_interface_spec::upload_mesh), mesh_idx_t, const std::vector<odin5::math::spatial::vertex>&, const std::vector<uint32_t>&>::v;
+            constexpr_graphics_interface_spec::template has_method<decltype(&graphics_interface_spec::upload_mesh), mesh_idx_t, const odin5::msh::mesh&>::v and
+            constexpr_graphics_interface_spec::template has_method<decltype(&graphics_interface_spec::upload_image), image_idx_t, const odin5::img::image&>::v;
     };
 
     template <class graphics_interface_spec>
     concept i_graphics_api_v = i_graphics_api<graphics_interface_spec>::v;
 
-    template <i_graphics_api_v graphics_api_spec>
-    class graphics_api : public graphics_api_spec {
-        using graphics_api_spec::graphics_api_spec;
-    };
+    // template <i_graphics_api_v graphics_api_spec>
+    // class graphics_api : public graphics_api_spec {
+    //     using graphics_api_spec::graphics_api_spec;
+    // };
 }
 }
 }

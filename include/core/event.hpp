@@ -1,7 +1,6 @@
 #pragma once
 #include "core/utilities.hpp"
 #include <algorithm>
-#include <array>
 #include <cstdint>
 #include <functional>
 
@@ -49,14 +48,14 @@ namespace event{
         connection_type once(callback_type&& cb) {
             connection_type handle = callbacks.next_handle();
             callbacks.push_back([this, cb, handle](const args_t&... args) mutable {
-                callbacks.erase(handle);
+                callbacks.erase(handle.value);
                 cb(args...);
             });
             return handle;
         }
 
         callback_type disconnect(connection_type connection) {
-            auto cb = callbacks[connection];
+            auto cb = callbacks[connection.value];
             callbacks.erase(connection.value);
             return cb;
         }

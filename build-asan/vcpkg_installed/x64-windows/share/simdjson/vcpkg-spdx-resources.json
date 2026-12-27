@@ -1,0 +1,19 @@
+{
+  "packages": [
+{
+  "SPDXID" : "SPDXRef-resource-0",
+  "checksums" : 
+  [
+    {
+      "algorithm" : "SHA512",
+      "checksumValue" : "e882d5ccef2625d239fe00a08806fe5510d9e897a0383eab9a15ed0beb4895530370ca6653ffe6ceee54cceadbf4473c44afa5b8491dbcc9608bca00d17e913e"
+    }
+  ],
+  "copyrightText" : "NOASSERTION",
+  "downloadLocation" : "git+https://github.com/simdjson/simdjson@v5.4.0",
+  "licenseConcluded" : "NOASSERTION",
+  "licenseDeclared" : "NOASSERTION",
+  "name" : "simdjson/simdjson"
+}
+  ]
+}

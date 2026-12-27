@@ -117,6 +117,7 @@ namespace glfw {
         void set_fullscreen_mode(window_key_t wn, window::enm::fullscreen_mode_t state);
         void set_decorated(window_key_t wn, bool state);
         void set_decoration_preference(window_key_t wn, bool state);
+        void set_window_icon(window_key_t wn, std::string_view path);
 
         [[nodiscard]] monitor_key_t get_main_monitor();
         [[nodiscard]] glm::ivec2 get_monitor_size(monitor_key_t mn);
@@ -153,7 +154,9 @@ namespace glfw {
 
     };
 
-    using window_api = odin5::platform::window::window_api<window_api_spec>;
+    // using window_api = odin5::platform::window::window_api<window_api_spec>;
+    static_assert(window::i_window_api_v<window_api_spec>);
+    using window_api = window_api_spec;
 }
 }
 }

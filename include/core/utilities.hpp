@@ -21,13 +21,14 @@ namespace util{
     template <typename... args_t>
     struct static_portable_pack {};
 
-    template <int32_t the_odr_violation_station = 0>
-    double unix_time() {
-        return std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count();
+    template <typename number_t = double>
+    requires (std::same_as<number_t, float> or std::same_as<number_t, double>)
+    number_t unix_time() {
+        return std::chrono::duration<number_t>(std::chrono::steady_clock::now().time_since_epoch()).count();
     }
 
     template <typename... args_t>
-    constexpr void silence_compiler_unused(const args_t&...) {
+    constexpr void no_op(const args_t&...) {
 
     };
 
@@ -38,7 +39,7 @@ namespace util{
 
     template <typename value_t, typename initializer_t, size_t... indices>
     constexpr std::array<value_t, sizeof...(indices)> construct_array_as(std::index_sequence<indices...>) {
-        auto trick_compiler = [](size_t index, initializer_t initialized) constexpr { odin5::util::silence_compiler_unused(index); return initialized; };
+        auto trick_compiler = [](size_t index, initializer_t initialized) constexpr { odin5::util::no_op(index); return initialized; };
         std::array<value_t, sizeof...(indices)> arr{ (trick_compiler(indices, initializer_t{}))... };
         return arr;
     }
@@ -62,6 +63,13 @@ namespace util{
     #ifdef ODIN5_DEBUG
         std::println("err: {}", tag ? tag : "none set");
     #endif
+    }
+
+    template <int32_t a = 0>
+    void print_location(const char* tag = nullptr, std::source_location src_loc = std::source_location::current()) {
+        static int32_t iteration = 0;
+        std::string msg = std::to_string(iteration++) + std::string{" \""} + std::string{tag ? tag : "none set"} + std::string{"\" printed in "} + src_loc.function_name() + std::string{" at line "} + std::to_string(src_loc.line()) + std::string{" in file "} + src_loc.file_name();
+        std::println("{}", msg);
     }
 
     template <typename except_t = std::runtime_error>
@@ -146,18 +154,8 @@ namespace util{
         constexpr type_safe_int32_wrapper(type_safe_int32_wrapper&&) = default;
         static constexpr int32_t default_value = default_value_v;
         int32_t value = default_value;
-        inheritor_t* this_as_inherited() {
-            return static_cast<inheritor_t*>(this);
-        }
         constexpr type_safe_int32_wrapper& operator=(const type_safe_int32_wrapper<inheritor_t, default_value_v>& other) {
             value = other.value;
-            return *this;
-        }
-        constexpr type_safe_int32_wrapper operator|(const type_safe_int32_wrapper<inheritor_t, default_value_v>& other) {
-            return value | other.value;
-        }
-        constexpr type_safe_int32_wrapper& operator|=(const type_safe_int32_wrapper<inheritor_t, default_value_v>& other) {
-            value |= other.value;
             return *this;
         }
         constexpr bool operator==(inheritor_t other) const {

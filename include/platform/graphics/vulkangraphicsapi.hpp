@@ -1,5 +1,7 @@
 #pragma once
+#include "core/image.hpp"
 #include "core/math/bit.hpp"
+#include "core/mesh.hpp"
 #include "platform/window/iwindowapi.hpp"
 #include <glm/ext/matrix_double4x3_precision.hpp>
 #include <glm/ext/matrix_float4x4.hpp>
@@ -37,6 +39,10 @@ namespace vulkan{
         glm::mat4 proj;
     };
 
+    struct push_constants {
+        uint32_t texture_index;
+    };
+
     struct vulkan_state;
 
     struct gpu_buffer_create_info {
@@ -63,8 +69,34 @@ namespace vulkan{
         vk::Buffer operator*() { return *vk_buffer; };
     };
 
-    struct buffer_key_t : odin5::util::type_safe_int32_wrapper<buffer_key_t> { using odin5::util::type_safe_int32_wrapper<buffer_key_t>::type_safe_int32_wrapper; };
-    struct memory_key_t : odin5::util::type_safe_int32_wrapper<memory_key_t> { using odin5::util::type_safe_int32_wrapper<memory_key_t>::type_safe_int32_wrapper; };
+    struct gpu_image_create_info {
+        vk::ImageType image_type;
+        vk::Format format;
+        vk::ImageTiling tiling;
+        vk::ImageUsageFlags usage;
+        vk::MemoryPropertyFlags properties;
+        const odin5::img::image& data;
+    };
+
+    struct gpu_image {
+        gpu_image(std::nullptr_t) {};
+        gpu_image(vulkan_state& vk_state, const gpu_image_create_info& gici);
+        vk::ImageCreateInfo image_info{};
+        vk::MemoryRequirements mem_reqs{};
+        vk::MemoryAllocateInfo alloc_info{};
+        vk::raii::Image vk_image{std::nullptr_t{}};
+        const odin5::img::image* img_data;
+        vk::DeviceSize memory_offset{};
+        uint64_t width{};
+        uint64_t height{};
+        uint64_t channels{};
+
+        vk::raii::Image* operator->() { return &vk_image; };
+        vk::Image operator*() { return *vk_image; };
+    };
+
+    struct buffer_key_t : odin5::util::type_safe_int32_wrapper<buffer_key_t> { using type_safe_int32_wrapper::type_safe_int32_wrapper; };
+    struct image_key_t : odin5::util::type_safe_int32_wrapper<image_key_t> { using type_safe_int32_wrapper::type_safe_int32_wrapper; };
 
     struct gpu_allocated_memory {
     private:
@@ -75,33 +107,22 @@ namespace vulkan{
         gpu_allocated_memory(vulkan_state& vk_state, const vk::MemoryAllocateInfo& alloc_info);
         gpu_allocated_memory(const gpu_allocated_memory&) = delete;
         gpu_allocated_memory& operator=(const gpu_allocated_memory&) = delete;
-        gpu_allocated_memory(gpu_allocated_memory&& other) noexcept {
-            *this = std::move(other);
-        };
-        gpu_allocated_memory& operator=(gpu_allocated_memory&& other) noexcept {
-            if (this == &other) return *this;
-            device_memory = std::move(other.device_memory);
-            alloc_info = other.alloc_info;
-            buffers = std::move(other.buffers);
-            vk_state = other.vk_state;
-            offset = other.offset;
-            map_data = other.map_data;
-            other.map_data = nullptr;
-            return *this;
-        };
+        gpu_allocated_memory(gpu_allocated_memory&& other) noexcept;
+        gpu_allocated_memory& operator=(gpu_allocated_memory&& other) noexcept;
         ~gpu_allocated_memory();
 
         vk::raii::DeviceMemory device_memory{std::nullptr_t{}};
         vk::MemoryAllocateInfo alloc_info{};
         odin5::util::unordered_vector<gpu_buffer> buffers{};
+        odin5::util::unordered_vector<gpu_image> images{};
 
         bool can_fit(const gpu_buffer& buffer);
+        bool can_fit(const gpu_image& buffer);
 
-        [[nodiscard]]
-        buffer_key_t insert_buffer(gpu_buffer&& buffer);
-        [[nodiscard]]
-        buffer_key_t emplace_buffer(const gpu_buffer_create_info& create_info);
-        gpu_buffer& query_buffer(buffer_key_t key);
+        [[nodiscard]] buffer_key_t insert_buffer(gpu_buffer&& buffer);
+        [[nodiscard]] gpu_buffer& query_buffer(buffer_key_t key);
+        [[nodiscard]] image_key_t insert_image(gpu_image&& image);
+        [[nodiscard]] gpu_image& query_image(image_key_t key);
         void* map_data = nullptr;
         void map();
         void unmap();
@@ -114,9 +135,17 @@ namespace vulkan{
         vk::DeviceMemory operator*() { return *device_memory; }
     };
 
+    struct buffer_memory_key_t : odin5::util::type_safe_int32_wrapper<buffer_memory_key_t> { using type_safe_int32_wrapper::type_safe_int32_wrapper; };
+    struct image_memory_key_t : odin5::util::type_safe_int32_wrapper<image_memory_key_t> { using type_safe_int32_wrapper::type_safe_int32_wrapper; };
+
     struct gpu_buffer_accessor {
-        memory_key_t memory_key;
+        buffer_memory_key_t memory_key;
         buffer_key_t buffer_key;
+    };
+
+    struct gpu_image_accessor {
+        image_memory_key_t memory_key;
+        image_key_t image_key;
     };
 
     struct gpu_memory_manager {
@@ -126,31 +155,45 @@ namespace vulkan{
         gpu_memory_manager(std::nullptr_t) {};
         gpu_memory_manager(vulkan_state& vk_state);
 
-        odin5::util::unordered_vector<gpu_allocated_memory> memory{};
+        odin5::util::unordered_vector<gpu_allocated_memory> buffer_memory{};
+        odin5::util::unordered_vector<gpu_allocated_memory> image_memory{};
         gpu_allocated_memory staging_memory{std::nullptr_t{}};
 
-        [[nodiscard]] memory_key_t get_matching_memory(const gpu_buffer& buffer);
-        gpu_allocated_memory& query_memory(memory_key_t key);
+        [[nodiscard]] buffer_memory_key_t get_matching_memory(const gpu_buffer& buffer);
+        [[nodiscard]] image_memory_key_t get_matching_memory(const gpu_image& buffer);
+        gpu_allocated_memory& query_memory(buffer_memory_key_t key);
+        gpu_allocated_memory& query_memory(image_memory_key_t key);
         gpu_buffer_accessor insert_into_memory(gpu_buffer&& buffer);
         gpu_buffer_accessor insert_into_memory_staged(gpu_buffer&& buffer);
+        gpu_image_accessor insert_into_memory_staged(gpu_image&& image);
         gpu_buffer& find_in_memory(gpu_buffer_accessor key);
+        gpu_image& find_in_memory(gpu_image_accessor key);
 
     };
 
     struct mesh_buffer_info {
-        gpu_buffer_accessor vertex_buffer;
-        gpu_buffer_accessor index_buffer;
+        gpu_buffer_accessor vertex_buffer_accessor;
+        gpu_buffer_accessor index_buffer_accessor;
+    };
+
+    struct image_buffer_info {
+        gpu_image_accessor image_buffer_accessor;
+        vk::raii::ImageView image_view;
+        uint32_t descriptor_texture_index;
     };
 
     struct gpu_resource_manager {
     private:
         vulkan_state* vk_state {nullptr};
+        uint32_t current_descriptor_texture_index = 0;
     public:
         gpu_resource_manager(std::nullptr_t) {};
         gpu_resource_manager(vulkan_state& vk_state);
 
         odin5::util::sequential_unordered_map<mesh_buffer_info, mesh_idx_t> meshes{};
-        mesh_idx_t create_mesh_buffers(const odin5::math::spatial::vertex* vertex_p, size_t vertex_size, const uint32_t* index_p, size_t index_size);
+        mesh_idx_t create_mesh_buffers(const odin5::msh::mesh& mesh);
+        odin5::util::sequential_unordered_map<image_buffer_info, image_idx_t> images{};
+        image_idx_t create_image_resources(const odin5::img::image& image);
 
     };
 
@@ -158,10 +201,10 @@ namespace vulkan{
         gpu_uniform_buffer_memory(std::nullptr_t) {};
         gpu_uniform_buffer_memory(vulkan_state& vk_state);
         void write_into_memory_at(int32_t i, const uniform_buffer_object& data) {
-            memory.write_into_buffer(keys[i], &data);
+            memory.write_into_buffer(keys[static_cast<size_t>(i)], &data);
         }
         gpu_buffer& query_buffer_at(int32_t i) {
-            return memory.query_buffer(keys[i]);
+            return memory.query_buffer(keys[static_cast<size_t>(i)]);
         }
         gpu_allocated_memory memory{std::nullptr_t{}};
         std::array<vulkan::buffer_key_t, FIF> keys = odin5::util::construct_array_as<vulkan::buffer_key_t, int32_t>(std::make_index_sequence<FIF>());
@@ -201,7 +244,8 @@ namespace vulkan{
         vk::raii::Queue queue{std::nullptr_t{}};
         vk::SurfaceFormatKHR swap_chain_format;
 
-        vk::raii::DescriptorSetLayout descriptor_set_layout{std::nullptr_t{}};
+        vk::raii::DescriptorSetLayout frame_descriptor_set_layout{std::nullptr_t{}};
+        vk::raii::DescriptorSetLayout texture_descriptor_set_layout{std::nullptr_t{}};
         vk::raii::PipelineLayout pipeline_layout{std::nullptr_t{}};
         vk::raii::Pipeline graphics_pipeline{std::nullptr_t{}};
 
@@ -210,7 +254,11 @@ namespace vulkan{
 
         vk::raii::DescriptorPool descriptor_pool{std::nullptr_t{}};
 
+        vk::raii::DescriptorSet texture_descriptor_set{std::nullptr_t{}};
+
         vk::raii::CommandPool command_pool{std::nullptr_t{}};
+
+        vk::raii::Sampler sampler{std::nullptr_t{}};
 
         uint32_t queue_idx = UINT32_MAX;
 
@@ -245,13 +293,16 @@ namespace vulkan{
         void set_clear_color(surface_key_t sf, glm::vec4 clear);
         void draw(surface_key_t sf, draw_3d_submit_info_constref_t draw_info);
         void framebuffer_resized(surface_key_t sf);
-        mesh_idx_t upload_mesh(const std::vector<odin5::math::spatial::vertex>& vertices, const std::vector<uint32_t>& indices);
+        mesh_idx_t upload_mesh(const odin5::msh::mesh& mesh);
+        image_idx_t upload_image(const odin5::img::image& image);
         ~graphics_api_spec();
 
 
     };
 
-    using graphics_api = odin5::platform::graphics::graphics_api<graphics_api_spec>;
+    //using graphics_api = odin5::platform::graphics::graphics_api<graphics_api_spec>;
+    static_assert(graphics::i_graphics_api_v<graphics_api_spec>);
+    using graphics_api = graphics_api_spec;
 }
 }
 }

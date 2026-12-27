@@ -1,10 +1,21 @@
+struct push_constants {
+    uint texture_index;
+};
 
 struct uniform_buffer {
     float4x4 model;
     float4x4 view;
     float4x4 proj;
 };
+
+[[vk::binding(0, 0)]]
 ConstantBuffer<uniform_buffer> ubo;
+
+[[vk::push_constant]]
+ConstantBuffer<push_constants> pc;
+
+[[vk::binding(0, 1)]]
+Sampler2D textures[1024];
 
 struct vs_input {
     float3 in_pos;
@@ -29,6 +40,5 @@ vs_output vert_main(vs_input input) {
 
 [shader("fragment")]
 float4 frag_main(vs_output in_vert) : SV_Target {
-    float3 color = in_vert.out_norm;
-    return float4(color, 1.0);
+    return textures[0].Sample(in_vert.out_uv);
 }

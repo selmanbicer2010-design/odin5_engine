@@ -1,11 +1,12 @@
 #include "platform/window/glfwwindowapi.hpp"
 #include "core/enum.hpp"
+#include "core/file.hpp"
+#include "core/image.hpp"
 #include "core/utilities.hpp"
 #include <GLFW/glfw3.h>
 #include <glm/ext/vector_float2.hpp>
 #include <glm/ext/vector_int2.hpp>
 #include <glm/ext/vector_uint2_sized.hpp>
-#include <print>
 #include <stdexcept>
 #include "platform/graphics/graphicsapienum.hpp"
 #include "platform/window/windowapienum.hpp"
@@ -24,7 +25,7 @@ namespace{
         glfw_state.monitors.monitor_count = count;
 
         for (int32_t i = 0; i < glfw_state.monitors.monitor_count; i++) {
-            glfw_state.monitors.array[i] = monitors[i];
+            glfw_state.monitors.array[static_cast<size_t>(i)] = monitors[i];
             if (monitors[i] == primary) {
                 glfw_state.monitors.main_monitor = i;
             }
@@ -212,7 +213,7 @@ namespace{
     constexpr odin5::platform::window::enm::input::mods_t glfw_to_mods(int glfw_mods) {
         using namespace odin5::platform::window::enm::input::mods;
         odin5::platform::window::enm::input::mods_t ret{0b0};
-        ret |= (
+        ret.value |= (
             shift.value * (static_cast<bool>(glfw_mods & GLFW_MOD_SHIFT)) |
             control.value * (static_cast<bool>(glfw_mods & GLFW_MOD_CONTROL)) |
             alt.value * (static_cast<bool>(glfw_mods & GLFW_MOD_ALT)) |
@@ -396,10 +397,10 @@ odin5::platform::window::window_key_t odin5::platform::window::glfw::window_api_
 
     glfwWindowHint(GLFW_DECORATED, wci.decorated);
 
-    window_key_t key = glfw_.windows.push(odin5::platform::window::glfw::window_t{wci.window_size, wci.window_name.c_str()});
+    window_key_t wn_key = glfw_.windows.push(odin5::platform::window::glfw::window_t{wci.window_size, wci.window_name.c_str()});
 
-    window_t& wn = *glfw_.windows.find(key);
-    wn.srwi.key = key;
+    window_t& wn = *glfw_.windows.find(wn_key);
+    wn.srwi.key = wn_key;
     wn.srwi.owner = this;
 
     if constexpr (odin5::platform::graphics::enm::active_graphics_api == odin5::platform::graphics::enm::graphics_api_identifiers::opengl) {
@@ -424,14 +425,15 @@ odin5::platform::window::window_key_t odin5::platform::window::glfw::window_api_
     glfwSetCursorEnterCallback(wn.ptr, [](GLFWwindow* wp, int entered){ auto& srwi = get_srwi_from_ptr(wp); srwi.owner->cursor_enter.fire(srwi.key, entered == GLFW_TRUE ? window::enm::enter : window::enm::exit); });
     glfwSetScrollCallback(wn.ptr, [](GLFWwindow* wp, double x, double y){ auto& srwi = get_srwi_from_ptr(wp); srwi.owner->cursor_scroll.fire(srwi.key, {x, y}); });
 
-    glfwSetDropCallback(wn.ptr, [](GLFWwindow* wp, int count, const char** paths){ auto& srwi = get_srwi_from_ptr(wp); srwi.owner->file_drop.fire(count, paths); });
+    glfwSetDropCallback(wn.ptr, [](GLFWwindow* wp, int count, const char** paths){ auto& srwi = get_srwi_from_ptr(wp); srwi.owner->file_drop.fire(static_cast<uint32_t>(count), paths); });
 
-    set_decoration_preference(key, wci.decorated);
-    set_decorated(key, wci.decorated);
-    set_window_position(key, wci.window_pos);
-    set_fullscreen_mode(key, wci.fullscreen);
+    set_decoration_preference(wn_key, wci.decorated);
+    set_decorated(wn_key, wci.decorated);
+    set_window_position(wn_key, wci.window_pos);
+    set_fullscreen_mode(wn_key, wci.fullscreen);
+    set_window_icon(wn_key, wci.icon_path);
 
-    return key;
+    return wn_key;
 }
 
 void odin5::platform::window::glfw::window_api_spec::destroy_window(window_key_t wn) {
@@ -506,7 +508,7 @@ void odin5::platform::window::glfw::window_api_spec::set_fullscreen_mode(window_
         window.fsi.position = get_window_position(wn);
         window.fsi.size = get_window_size(wn);
         if (state == window::enm::fullscreen_modes::exclusive) {
-            make_window_fullscreen_exclusive(window.ptr, glfw_.monitors.array[get_main_monitor().value].ptr, glfw_.monitors.array[get_main_monitor().value].vidmode);
+            make_window_fullscreen_exclusive(window.ptr, glfw_.monitors.array[static_cast<size_t>(get_main_monitor().value)].ptr, glfw_.monitors.array[static_cast<size_t>(get_main_monitor().value)].vidmode);
         }
         else if (state == window::enm::fullscreen_modes::borderless) {
             set_decorated(wn, false);
@@ -533,7 +535,7 @@ void odin5::platform::window::glfw::window_api_spec::set_fullscreen_mode(window_
         }
         if (state == window::enm::fullscreen_modes::exclusive) {
             set_decorated(wn, window.fsi.decoration_preference);
-            make_window_fullscreen_exclusive(window.ptr, glfw_.monitors.array[get_main_monitor().value].ptr, glfw_.monitors.array[get_main_monitor().value].vidmode);
+            make_window_fullscreen_exclusive(window.ptr, glfw_.monitors.array[static_cast<size_t>(get_main_monitor().value)].ptr, glfw_.monitors.array[static_cast<size_t>(get_main_monitor().value)].vidmode);
         }
     }
     window.fsi.mode = state;
@@ -549,30 +551,41 @@ void odin5::platform::window::glfw::window_api_spec::set_decoration_preference(w
     window.fsi.decoration_preference = state;
 }
 
+void odin5::platform::window::glfw::window_api_spec::set_window_icon(window_key_t wn, std::string_view path) {
+    if (path.empty()) return;
+    auto& window = glfw_.windows[wn];
+    odin5::img::image icon = odin5::file::stb::image::load(path, odin5::img::enm::channel_count::rgba);
+    GLFWimage glfw_icons[1] = {};
+    glfw_icons[0].width = static_cast<int32_t>(icon.width);
+    glfw_icons[0].height = static_cast<int32_t>(icon.height);
+    glfw_icons[0].pixels = icon.pixels.data();
+    glfwSetWindowIcon(window.ptr, 1, glfw_icons);
+}
+
 odin5::platform::window::monitor_key_t odin5::platform::window::glfw::window_api_spec::get_main_monitor() {
     return glfw_.monitors.main_monitor;
 }
 
 glm::ivec2 odin5::platform::window::glfw::window_api_spec::get_monitor_size(monitor_key_t mn) {
-    auto& monitor = glfw_.monitors.array[mn.value];
+    auto& monitor = glfw_.monitors.array[static_cast<size_t>(mn.value)];
     return {monitor.vidmode->width, monitor.vidmode->height};
 }
 
 glm::ivec2 odin5::platform::window::glfw::window_api_spec::get_monitor_position(monitor_key_t mn) {
-    auto& monitor = glfw_.monitors.array[mn.value];
+    auto& monitor = glfw_.monitors.array[static_cast<size_t>(mn.value)];
     int32_t x, y;
     glfwGetMonitorPos(monitor.ptr, &x, &y);
     return {x, y};
 }
 
 uint32_t odin5::platform::window::glfw::window_api_spec::get_monitor_refresh_rate(monitor_key_t mn) {
-    auto& monitor = glfw_.monitors.array[mn.value];
-    return monitor.vidmode->refreshRate;
+    auto& monitor = glfw_.monitors.array[static_cast<size_t>(mn.value)];
+    return static_cast<uint32_t>(monitor.vidmode->refreshRate);
 }
 
-odin5::platform::window::enm::input::action_t odin5::platform::window::glfw::window_api_spec::key_state(window_key_t wn, window::enm::input::key_t key) {
+odin5::platform::window::enm::input::action_t odin5::platform::window::glfw::window_api_spec::key_state(window_key_t wn, window::enm::input::key_t keycode) {
     auto& window = glfw_.windows[wn];
-    return glfw_to_action(glfwGetKey(window.ptr, key_to_glfw(key)));
+    return glfw_to_action(glfwGetKey(window.ptr, key_to_glfw(keycode)));
 }
 
 odin5::platform::window::enm::input::action_t odin5::platform::window::glfw::window_api_spec::mouse_state(window_key_t wn, window::enm::input::mouse_button_t button) {
@@ -596,5 +609,5 @@ odin5::platform::window::glfw::window_t& odin5::platform::window::glfw::window_a
 }
 
 odin5::platform::window::glfw::monitor_t& odin5::platform::window::glfw::window_api_spec::get_glfw_native_monitor_t(monitor_key_t mn) {
-    return glfw_.monitors.array[mn.value];
+    return glfw_.monitors.array[static_cast<size_t>(mn.value)];
 }

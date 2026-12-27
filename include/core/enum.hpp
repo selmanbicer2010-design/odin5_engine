@@ -49,6 +49,7 @@ namespace enm{
         constexpr error_t FILE_OS_ERROR{3};
         constexpr error_t FILE_COULD_NOT_BE_OPENED{4};
         constexpr error_t FILE_COULD_NOT_BE_READ{5};
+        constexpr error_t INVALID_WINDOW_KEY_SET{6};
     }
 }
 }

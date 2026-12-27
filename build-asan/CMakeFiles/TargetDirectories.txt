@@ -1,0 +1,3 @@
+C:/ZedProjects/odin5/build-asan/CMakeFiles/odin.dir
+C:/ZedProjects/odin5/build-asan/CMakeFiles/edit_cache.dir
+C:/ZedProjects/odin5/build-asan/CMakeFiles/rebuild_cache.dir

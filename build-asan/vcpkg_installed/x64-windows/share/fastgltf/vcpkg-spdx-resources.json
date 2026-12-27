@@ -1,0 +1,19 @@
+{
+  "packages": [
+{
+  "SPDXID" : "SPDXRef-resource-0",
+  "checksums" : 
+  [
+    {
+      "algorithm" : "SHA512",
+      "checksumValue" : "beb387c8e0916504b594da32cdb215463c08c0590ac278ef1350e48d670268d3b448ef5c5c84fbc884966653b5eff6600d59c88c809864d8c6ad25c9ee2ae60e"
+    }
+  ],
+  "copyrightText" : "NOASSERTION",
+  "downloadLocation" : "git+https://github.com/spnda/fastgltf@v1.0.2",
+  "licenseConcluded" : "NOASSERTION",
+  "licenseDeclared" : "NOASSERTION",
+  "name" : "spnda/fastgltf"
+}
+  ]
+}

@@ -1,9 +1,12 @@
 {
-    "name": "odin5",
-    "version-string": "0.0.0",
-    "dependencies": [
-        "glm",
-        "glfw3",
-        "vulkan"
-    ]
+  "name": "odin5",
+  "version-string": "0.0.0",
+  "dependencies": [
+    "glm",
+    "glfw3",
+    "vulkan",
+    "stb",
+    "fastgltf"
+  ],
+  "builtin-baseline": "a06f181f28277b10436c3d239af078d6d0c1bc32"
 }

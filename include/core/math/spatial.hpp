@@ -29,7 +29,7 @@ namespace spatial{
 
     struct camera_3d {
         transform_3d transform{};
-        float fov {glm::pi<double>() * 0.5};
+        float fov {glm::pi<float>() * 0.5};
         float aspect {1.f};
         float near_plane {0.1f};
         float far_plane {1000.f};
