@@ -41,6 +41,7 @@ namespace vulkan{
 
     struct push_constants {
         uint32_t texture_index;
+        glm::mat4 transform;
     };
 
     struct vulkan_state;

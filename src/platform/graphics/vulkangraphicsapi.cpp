@@ -801,7 +801,7 @@ namespace {
             auto& image_buffer_keys = vk_state.resource_manager.images[draw.image_idx];
             uint32_t texture_index = image_buffer_keys.descriptor_texture_index;
 
-            vulkan::push_constants push_constants{texture_index};
+            vulkan::push_constants push_constants{texture_index, draw.transform};
 
             command_buffer.bindVertexBuffers(0, *vertex_buffer, {0});
             command_buffer.bindIndexBuffer(*index_buffer, 0, vk::IndexType::eUint32);

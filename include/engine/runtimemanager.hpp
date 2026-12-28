@@ -12,10 +12,10 @@ namespace engine{
         private:
             using loop_predicate_t = std::function<bool()>;
             loop_predicate_t loop_predicate_ = []{ return false; };
-            bool terminated_;
+            bool terminated_ = false;
             odin5::platform::window::active_window_api& wn_api;
-            float last_unix = odin5::util::unix_time<float>();
-            float delta_time = 0.005f;
+            double last_unix = odin5::util::unix_time<double>();
+            double delta_time = 0.005;
             odin5::enm::error_t loop_detail_();
 
         public:
@@ -27,7 +27,7 @@ namespace engine{
             odin5::enm::error_t loop(loop_predicate_t fun);
             void terminate();
 
-            odin5::event::basic_event<float> logic_step;
+            odin5::event::basic_event<double> logic_step;
             odin5::event::basic_event<> render_step;
 
     };

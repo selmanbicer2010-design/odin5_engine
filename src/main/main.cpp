@@ -15,7 +15,6 @@
 #include "platform/window/windowapi.hpp"
 #include "platform/window/windowapienum.hpp"
 #include "core/math/trig.hpp"
-#include <iostream>
 
 struct rigid_body_3d {
     glm::vec3 position{0.f, 0.f, 0.f};
@@ -94,7 +93,7 @@ void run() {
 
     auto canvas_rendering_key = rendering_manager.insert_canvas(canvas);
 
-    window_api.key.connect([&](auto wn, auto key, auto action, auto){ if (wn == canvas.wn_key and key == win_enm::input::keys::escape and action == win_enm::input::action::press) window_api.terminate(); });
+    window_api.key.connect([&](auto wn, auto key, auto action, auto){ if (wn == canvas.wn_key and key == win_enm::input::keys::escape and action == win_enm::input::action::press) runtime_manager.terminate(); });
 
     window_api.key.connect([&](auto wn, auto key, auto action, auto){
         if (wn == canvas.wn_key and key == win_enm::input::keys::f11 and action == win_enm::input::action::press) {
@@ -102,20 +101,28 @@ void run() {
         }
     });
 
-    odin5::platform::graphics::draw_info_3d cube{
-        .mesh_idx = graphics_api.upload_mesh(odin5::msh::mesh{ .vertices = vertices0, .indices = indices0 }),
-        .image_idx = graphics_api.upload_image(odin5::file::stb::image::load("C:/Users/bicer/Downloads/josephriggs.png", 4))
-    };
+    auto mesh_idx = graphics_api.upload_mesh(odin5::msh::mesh{ .vertices = vertices0, .indices = indices0 });
+    auto image_idx = graphics_api.upload_image(odin5::file::stb::image::load("C:/Users/bicer/Downloads/josephriggs.png", 4));
 
     glm::vec2 mouse_last_pos = window_api.get_mouse_position(canvas.wn_key);
 
     auto* rendering_context = rendering_manager.canvas_context_at(canvas_rendering_key);
     auto& camera = rendering_context->camera;
-    rendering_context->draw_3d_submit_info.push_back(cube);
 
     camera.transform.position = {0.f, 0.f, 10.f};
 
+    odin5::math::spatial::transform_3d cube_transform;
+
+    window_api.key.connect([&](auto wn, auto key, auto action, auto){
+        if (wn == canvas.wn_key and key == win_enm::input::keys::key_1 and action == win_enm::input::action::press) {
+            cube_transform.position += glm::vec3{1.f, 0.f, 0.f};
+        }
+    });
+
     runtime_manager.logic_step.connect([&](double dt){
+        rendering_context->draw_3d_submit_info.clear();
+        rendering_context->draw_3d_submit_info.push_back({mesh_idx, image_idx, cube_transform});
+        std::println("{}", cube_transform.position.x);
         float s = 0.03f;
 
         if (window_api.key_state(canvas.wn_key, win_enm::input::keys::q)) camera.fov = glm::mix(camera.fov, glm::radians(60.f), 10.f * dt);
@@ -142,10 +149,5 @@ void run() {
 }
 
 int main() {
-    try {
-        run();
-    }
-    catch(...) {
-
-    }
+    run();
 }

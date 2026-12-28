@@ -36,6 +36,7 @@ namespace graphics{
     struct draw_info_3d {
         mesh_idx_t mesh_idx;
         image_idx_t image_idx;
+        glm::mat4 transform;
     };
 
     using draw_3d_submit_info_t = std::vector<draw_info_3d>;

@@ -1,5 +1,6 @@
 struct push_constants {
     uint texture_index;
+    float4x4 transform;
 };
 
 struct uniform_buffer {
@@ -32,7 +33,7 @@ struct vs_output {
 [shader("vertex")]
 vs_output vert_main(vs_input input) {
     vs_output output;
-    output.out_pos = mul(ubo.proj, mul(ubo.view, mul(ubo.model, float4(input.in_pos, 1.0))));
+    output.out_pos = mul(pc.transform, (mul(ubo.proj, mul(ubo.view, mul(ubo.model, float4(input.in_pos, 1.0))))));
     output.out_norm = input.in_norm;
     output.out_uv = input.in_uv;
     return output;

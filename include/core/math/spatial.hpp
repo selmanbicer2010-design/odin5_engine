@@ -25,6 +25,8 @@ namespace spatial{
         glm::vec3 x_normal();
         glm::vec3 y_normal();
         glm::vec3 z_normal();
+
+        operator glm::mat4();
     };
 
     struct camera_3d {

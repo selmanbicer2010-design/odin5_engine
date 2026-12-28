@@ -7,7 +7,7 @@ odin5::engine::runtime_manager::runtime_manager(odin5::platform::window::active_
 
 odin5::enm::error_t odin5::engine::runtime_manager::update() {
     wn_api.update();
-    float now = odin5::util::unix_time<float>();
+    double now = odin5::util::unix_time<double>();
     delta_time = now - last_unix;
     last_unix = now;
     logic_step.fire(delta_time);
@@ -18,7 +18,7 @@ odin5::enm::error_t odin5::engine::runtime_manager::update() {
 odin5::enm::error_t odin5::engine::runtime_manager::loop_detail_() {
     while (!terminated_) {
         update();
-        terminated_ = !loop_predicate_();
+        if (!loop_predicate_()) terminated_ = true;
     }
     return odin5::enm::err::NONE;
 }
