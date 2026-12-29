@@ -1,12 +1,11 @@
 #pragma once
 #include "core/math/math.hpp"
-#include <cmath>
 #include <cstdint>
 #include <glm/ext/scalar_constants.hpp>
 
 namespace odin5{
 namespace math{
-namespace trig{
+namespace geometry{
 
     constexpr float pi = glm::pi<float>();
     constexpr float π = pi; //haha
@@ -27,23 +26,25 @@ namespace trig{
         return x;
     }
 
+
+
     template <angle_measurement_v angle_measurement = default_angle_measurement>
     constexpr float sin(float x) {
         x = normalize_trig_input<angle_measurement>(x);
-        return summation<float>(4, 0, [](int64_t n, float x){
+        return summation(4, 0, [](int64_t n, float x){
             int64_t n0 = 4*n + 1;
             int64_t n1 = 4*n + 3;
-            return math::pow(x, n0) / static_cast<float>(factorial(n0)) - math::pow(x, n1) / static_cast<float>(factorial(n1));
+            return static_cast<float>(pow(x, n0)) / static_cast<float>(factorial(n0)) - static_cast<float>(pow(x, n1)) / static_cast<float>(factorial(n1));
         }, x);
     }
 
     template <angle_measurement_v angle_measurement = default_angle_measurement>
     constexpr float cos(float x) {
         x = normalize_trig_input<angle_measurement>(x);
-        return summation<float>(4, 0, [](int64_t n, float x){
+        return summation(4, 0, [](int64_t n, float x){
             int64_t n0 = 4*n;
             int64_t n1 = 4*n + 2;
-            return pow(x, n0) / static_cast<float>(factorial(n0)) - pow(x, n1) / static_cast<float>(factorial(n1));
+            return static_cast<float>(pow(x, n0)) / static_cast<float>(factorial(n0)) - static_cast<float>(pow(x, n1)) / static_cast<float>(factorial(n1));
         }, x);
     }
 

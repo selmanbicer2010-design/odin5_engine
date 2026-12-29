@@ -17,10 +17,17 @@ namespace engine{
         odin5::platform::window::active_window_api& wn_api;
         odin5::platform::graphics::active_graphics_api& gp_api;
         odin5::engine::runtime_manager& rt_manager;
-        struct rendering_context_key_t : odin5::util::type_safe_int32_wrapper<rendering_context_key_t> { using odin5::util::type_safe_int32_wrapper<rendering_context_key_t>::type_safe_int32_wrapper; };
+        struct rendering_context_key_t : odin5::util::type_safe_int32_wrapper<rendering_context_key_t> { using type_safe_int32_wrapper::type_safe_int32_wrapper; };
         odin5::util::sequential_unordered_map<canvas_rendering_context, rendering_context_key_t> contexts{};
 
     public:
+
+        // struct renderable_canvas {
+        //     rendering_context_key_t key;
+        //     rendering_manager* rm_p;
+
+        // };
+
         rendering_context_key_t insert_canvas(odin5::platform::canvas& cv);
         canvas_rendering_context* canvas_context_at(rendering_context_key_t key);
 

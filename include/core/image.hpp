@@ -8,7 +8,7 @@ namespace odin5{
 namespace img{
 
     namespace enm{
-        struct channel_t : odin5::util::type_safe_int32_wrapper<channel_t> { using odin5::util::type_safe_int32_wrapper<channel_t>::type_safe_int32_wrapper; };
+        struct channel_t : odin5::util::type_safe_int32_wrapper<channel_t> { using type_safe_int32_wrapper::type_safe_int32_wrapper; };
         namespace channels{
             constexpr channel_t red = 0;
             constexpr channel_t green = 1;
@@ -19,7 +19,7 @@ namespace img{
             constexpr channel_t b = blue;
             constexpr channel_t a = alpha;
         }
-        struct channel_count_t : odin5::util::type_safe_int32_wrapper<channel_count_t> { using odin5::util::type_safe_int32_wrapper<channel_count_t>::type_safe_int32_wrapper; };
+        struct channel_count_t : odin5::util::type_safe_int32_wrapper<channel_count_t> { using type_safe_int32_wrapper::type_safe_int32_wrapper; };
         namespace channel_count{
             constexpr channel_count_t r = 1;
             constexpr channel_count_t rg = 2;

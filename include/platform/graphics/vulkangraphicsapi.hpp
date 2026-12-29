@@ -23,7 +23,7 @@ namespace vulkan{
 
     static constexpr int32_t MAX_FRAMES_IN_FLIGHT = 2;
     static constexpr int32_t FIF = MAX_FRAMES_IN_FLIGHT;
-    static constexpr uint32_t DEFAULT_ALLOCATION_SIZE = odin5::math::bit::MiB * 64;
+    static constexpr uint32_t DEFAULT_ALLOCATION_SIZE = odin5::math::bit::MiB * 128;
 
     static constexpr vk::VertexInputBindingDescription vertex_binding_description = {.binding = 0, .stride = sizeof(odin5::math::spatial::vertex), .inputRate = vk::VertexInputRate::eVertex};
 
@@ -34,14 +34,13 @@ namespace vulkan{
         }};
 
     struct uniform_buffer_object {
-        glm::mat4 model;
         glm::mat4 view;
         glm::mat4 proj;
     };
 
     struct push_constants {
         uint32_t texture_index;
-        glm::mat4 transform;
+        alignas(16) glm::mat4 transform;
     };
 
     struct vulkan_state;
@@ -76,7 +75,9 @@ namespace vulkan{
         vk::ImageTiling tiling;
         vk::ImageUsageFlags usage;
         vk::MemoryPropertyFlags properties;
-        const odin5::img::image& data;
+        uint32_t width;
+        uint32_t height;
+        const odin5::img::image* data = nullptr;
     };
 
     struct gpu_image {
@@ -229,9 +230,12 @@ namespace vulkan{
 
         std::array<vk::raii::CommandBuffer, FIF> command_buffers {odin5::util::construct_array_as<vk::raii::CommandBuffer, std::nullptr_t>(std::make_index_sequence<FIF>{})};
 
+        vk::raii::DeviceMemory depth_image_memory{std::nullptr_t{}};
+        vulkan::gpu_image depth_image{std::nullptr_t{}};
+        vk::raii::ImageView depth_image_view{std::nullptr_t{}};
+
         uint32_t image_index = 0;
         uint32_t frame_index = 0;
-
 
         odin5::platform::graphics::graphics_dynamic_info dynamic_info{};
     };

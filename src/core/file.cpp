@@ -36,7 +36,8 @@ odin5::img::image odin5::file::stb::image::load(odin5::file::detail::file_path_t
     odin5::img::image ret;
     uint8_t* data = stbi_load(std::string{path}.c_str(), reinterpret_cast<int32_t*>(&ret.width), reinterpret_cast<int32_t*>(&ret.height), reinterpret_cast<int32_t*>(&ret.channels), channel_count.value);
     data == nullptr ? odin5::util::throw_except<std::runtime_error>("Failed to load image with stbi") : odin5::util::no_op();
-    ret.pixels.assign(data, data + ret.width * ret.height * static_cast<uint8_t>(ret.channels.value));
+    if (channel_count.value != 0) ret.channels = channel_count;
+    ret.pixels.assign(data, data + ret.width * ret.height * static_cast<uint64_t>(ret.channels.value));
     stbi_image_free(data);
     return ret;
 }

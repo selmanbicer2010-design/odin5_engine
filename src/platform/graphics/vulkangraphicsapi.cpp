@@ -381,10 +381,48 @@ namespace {
 
     }
 
+    vk::Format find_supported_format(vulkan_state_ref_t vk_state, const std::vector<vk::Format>& candidates, vk::ImageTiling tiling, vk::FormatFeatureFlags features) {
+        for (const auto format : candidates) {
+            vk::FormatProperties props = vk_state.physical_device.getFormatProperties(format);
+            if (((tiling == vk::ImageTiling::eLinear) && ((props.linearTilingFeatures & features) == features)) || ((tiling == vk::ImageTiling::eOptimal) && ((props.optimalTilingFeatures & features) == features))) {
+                return format;
+            }
+        }
+        odin5::util::throw_except<std::runtime_error>("no supported group found");
+        return {};
+    }
+
+    void create_depth_resources(vulkan_state_ref_t vk_state, vulkan::surface& sf) {
+        vk::Format depth_format = find_supported_format(vk_state, {vk::Format::eD32Sfloat, vk::Format::eD32SfloatS8Uint, vk::Format::eD24UnormS8Uint}, vk::ImageTiling::eOptimal, vk::FormatFeatureFlagBits::eDepthStencilAttachment);
+        sf.depth_image_view = nullptr;
+
+        vulkan::gpu_image image{vk_state, {
+            .image_type = vk::ImageType::e2D,
+            .format = depth_format,
+            .tiling = vk::ImageTiling::eOptimal,
+            .usage = vk::ImageUsageFlagBits::eDepthStencilAttachment,
+            .properties = vk::MemoryPropertyFlagBits::eDeviceLocal,
+            .width = sf.swap_chain_extent.width,
+            .height = sf.swap_chain_extent.height
+        }};
+
+        sf.depth_image = std::move(image);
+        sf.depth_image_memory = vk::raii::DeviceMemory(vk_state.device, sf.depth_image.alloc_info);
+        sf.depth_image->bindMemory(*sf.depth_image_memory, 0);
+
+        sf.depth_image_view = vk::raii::ImageView(vk_state.device, vk::ImageViewCreateInfo{
+            .image = *sf.depth_image,
+            .viewType = vk::ImageViewType::e2D,
+            .format = depth_format,
+            .subresourceRange = {vk::ImageAspectFlagBits::eDepth, 0, 1, 0, 1}
+        });
+    }
+
     void recreate_swapchain(vulkan_state_ref_t vk_state, odin5::platform::window::active_window_api& window_api, vulkan::surface& sf) {
         vk_state.device.waitIdle();
         create_swapchain<true>(vk_state, window_api, sf);
         create_image_views<true>(vk_state, sf);
+        create_depth_resources(vk_state, sf);
     }
 
     void create_descriptor_set_layouts(vulkan_state_ref_t vk_state) {
@@ -492,9 +530,17 @@ namespace {
         };
 
         vk::PushConstantRange push_constant_range{
-            vk::ShaderStageFlagBits::eFragment,
+            vk::ShaderStageFlagBits::eAll,
             0,
             sizeof(vulkan::push_constants)
+        };
+
+        vk::PipelineDepthStencilStateCreateInfo depth_stencil{
+            .depthTestEnable       = vk::True,
+            .depthWriteEnable      = vk::True,
+            .depthCompareOp        = vk::CompareOp::eLess,
+            .depthBoundsTestEnable = vk::False,
+            .stencilTestEnable     = vk::False
         };
 
         vk::PipelineLayoutCreateInfo pipeline_layout_info{
@@ -515,6 +561,7 @@ namespace {
                 .pViewportState      = &viewport_state,
                 .pRasterizationState = &rasterizer,
                 .pMultisampleState   = &multisampling,
+                .pDepthStencilState  = &depth_stencil,
                 .pColorBlendState    = &color_blending,
                 .pDynamicState       = &dynamic_state,
                 .layout              = vk_state.pipeline_layout,
@@ -523,6 +570,7 @@ namespace {
             {
                 .colorAttachmentCount = 1,
                 .pColorAttachmentFormats = &vk_state.swap_chain_format.format,
+                .depthAttachmentFormat = find_supported_format(vk_state, {vk::Format::eD32Sfloat, vk::Format::eD32SfloatS8Uint, vk::Format::eD24UnormS8Uint}, vk::ImageTiling::eOptimal, vk::FormatFeatureFlagBits::eDepthStencilAttachment)
             },
         };
 
@@ -727,10 +775,11 @@ namespace {
 
     }
 
-    void transition_image_layout(vulkan::surface& sf,
+    void transition_image_layout(vulkan::surface& sf, vk::Image img,
 	    vk::ImageLayout old_layout, vk::ImageLayout new_layout,
 	    vk::AccessFlags2 src_access_mask, vk::AccessFlags2 dst_access_mask,
-	    vk::PipelineStageFlags2 src_stage_mask, vk::PipelineStageFlags2 dst_stage_mask) {
+	    vk::PipelineStageFlags2 src_stage_mask, vk::PipelineStageFlags2 dst_stage_mask,
+		vk::ImageAspectFlags image_aspect_flags) {
 		vk::ImageMemoryBarrier2 barrier {
 		    .srcStageMask = src_stage_mask,
             .srcAccessMask = src_access_mask,
@@ -740,9 +789,9 @@ namespace {
             .newLayout = new_layout,
             .srcQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED,
             .dstQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED,
-            .image = sf.swap_chain_images[sf.image_index],
+            .image = img,
             .subresourceRange {
-                .aspectMask     = vk::ImageAspectFlagBits::eColor,
+                .aspectMask     = image_aspect_flags,
                 .baseMipLevel   = 0,
 		        .levelCount     = 1,
 		        .baseArrayLayer = 0,
@@ -762,13 +811,22 @@ namespace {
         command_buffer.begin({});
 
         transition_image_layout(
-            sf,
+            sf, sf.swap_chain_images[sf.image_index],
             vk::ImageLayout::eUndefined, vk::ImageLayout::eColorAttachmentOptimal,
             {}, vk::AccessFlagBits2::eColorAttachmentWrite,
-            vk::PipelineStageFlagBits2::eColorAttachmentOutput, vk::PipelineStageFlagBits2::eColorAttachmentOutput
+            vk::PipelineStageFlagBits2::eColorAttachmentOutput, vk::PipelineStageFlagBits2::eColorAttachmentOutput, vk::ImageAspectFlagBits::eColor
         );
+        transition_image_layout(
+            sf, *sf.depth_image,
+            vk::ImageLayout::eUndefined, vk::ImageLayout::eDepthAttachmentOptimal,
+            vk::AccessFlagBits2::eDepthStencilAttachmentWrite,
+            vk::AccessFlagBits2::eDepthStencilAttachmentWrite,
+            vk::PipelineStageFlagBits2::eEarlyFragmentTests | vk::PipelineStageFlagBits2::eLateFragmentTests,
+            vk::PipelineStageFlagBits2::eEarlyFragmentTests | vk::PipelineStageFlagBits2::eLateFragmentTests,
+            vk::ImageAspectFlagBits::eDepth);
 
         vk::ClearValue clear_color = vk::ClearColorValue(sf.dynamic_info.clear_color.x, sf.dynamic_info.clear_color.y, sf.dynamic_info.clear_color.z, sf.dynamic_info.clear_color.w);
+        vk::ClearValue clear_depth = vk::ClearDepthStencilValue(1.0f, 0);
         vk::RenderingAttachmentInfo attachment_info {
             .imageView   = sf.swap_chain_image_views[sf.image_index],
             .imageLayout = vk::ImageLayout::eColorAttachmentOptimal,
@@ -776,12 +834,19 @@ namespace {
             .storeOp     = vk::AttachmentStoreOp::eStore,
             .clearValue  = clear_color
         };
+        vk::RenderingAttachmentInfo depth_attachment_info = {
+            .imageView   = sf.depth_image_view,
+            .imageLayout = vk::ImageLayout::eDepthAttachmentOptimal,
+            .loadOp      = vk::AttachmentLoadOp::eClear,
+            .storeOp     = vk::AttachmentStoreOp::eDontCare,
+            .clearValue  = clear_depth};
 
         vk::RenderingInfo rendering_info {
             .renderArea = {.offset = {0, 0}, .extent = sf.swap_chain_extent},
             .layerCount = 1,
             .colorAttachmentCount = 1,
-            .pColorAttachments = &attachment_info
+            .pColorAttachments = &attachment_info,
+            .pDepthAttachment = &depth_attachment_info
         };
 
         command_buffer.beginRendering(rendering_info);
@@ -807,7 +872,7 @@ namespace {
             command_buffer.bindIndexBuffer(*index_buffer, 0, vk::IndexType::eUint32);
             command_buffer.pushConstants(
                 *vk_state.pipeline_layout,
-                vk::ShaderStageFlagBits::eFragment,
+                vk::ShaderStageFlagBits::eAll,
                 0,
                 sizeof(vulkan::push_constants),
                 &push_constants
@@ -819,10 +884,10 @@ namespace {
         command_buffer.endRendering();
 
         transition_image_layout(
-            sf,
+            sf, sf.swap_chain_images[sf.image_index],
             vk::ImageLayout::eColorAttachmentOptimal, vk::ImageLayout::ePresentSrcKHR,
             vk::AccessFlagBits2::eColorAttachmentWrite, {},
-            vk::PipelineStageFlagBits2::eColorAttachmentOutput, vk::PipelineStageFlagBits2::eBottomOfPipe
+            vk::PipelineStageFlagBits2::eColorAttachmentOutput, vk::PipelineStageFlagBits2::eBottomOfPipe, vk::ImageAspectFlagBits::eColor
         );
 
         command_buffer.end();
@@ -843,7 +908,6 @@ namespace {
         }
 
         vulkan::uniform_buffer_object ubo{
-            .model = glm::identity<glm::mat4>(),
             .view = sf.dynamic_info.view_3d,
             .proj = sf.dynamic_info.proj_3d,
         };
@@ -900,7 +964,7 @@ vulkan::gpu_image::gpu_image(vulkan_state_ref_t vk_state, const gpu_image_create
     image_info = {
         .imageType = gici.image_type,
         .format = gici.format,
-        .extent = {static_cast<uint32_t>(gici.data.width), static_cast<uint32_t>(gici.data.height), 1},
+        .extent = {gici.width, gici.height, 1},
         .mipLevels = 1,
         .arrayLayers = 1,
         .samples = vk::SampleCountFlagBits::e1,
@@ -909,17 +973,15 @@ vulkan::gpu_image::gpu_image(vulkan_state_ref_t vk_state, const gpu_image_create
         .sharingMode = vk::SharingMode::eExclusive
     };
     vk_image = vk::raii::Image(vk_state.device, image_info);
-    vk_image = vk::raii::Image(vk_state.device, image_info);
     mem_reqs = vk_image.getMemoryRequirements();
     alloc_info = {
         .allocationSize = mem_reqs.size,
         .memoryTypeIndex = find_memory_type(vk_state, mem_reqs.memoryTypeBits, gici.properties)
     };
-    img_data = &gici.data;
-
-    width = img_data->width;
-    height = img_data->height;
-    channels = img_data->channels.value;
+    img_data = gici.data;
+    width = gici.width;
+    height = gici.height;
+    channels = gici.data ? gici.data->channels.value : 0;
 
 }
 
@@ -1237,7 +1299,9 @@ image_idx_t vulkan::gpu_resource_manager::create_image_resources(const odin5::im
         .usage = vk::ImageUsageFlagBits::eTransferDst |
                  vk::ImageUsageFlagBits::eSampled,
         .properties = vk::MemoryPropertyFlagBits::eDeviceLocal,
-        .data = image
+        .width = static_cast<uint32_t>(image.width),
+        .height = static_cast<uint32_t>(image.height),
+        .data = &image
     };
     gpu_image_accessor image_key = vk_state->memory_manager.insert_into_memory_staged({*vk_state, create_info_image});
     auto& image_buffer_r = vk_state->memory_manager.query_memory(image_key.memory_key).query_image(image_key.image_key);
@@ -1302,6 +1366,7 @@ surface_key_t vulkan::graphics_api_spec::create_surface(window::window_key_t wn)
     create_image_views(vulkan_, surface);
     create_frame_descriptor_sets(vulkan_, surface);
     create_synchronization_objects(vulkan_, surface);
+    create_depth_resources(vulkan_, surface);
     return key;
 }
 

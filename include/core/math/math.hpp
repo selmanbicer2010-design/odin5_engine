@@ -1,7 +1,6 @@
 #pragma once
 #include "core/utilities.hpp"
 #include <cstdint>
-#include <functional>
 
 namespace odin5{
 namespace math{
@@ -10,17 +9,17 @@ namespace math{
         return (base + up_to - 1) / up_to * up_to;
     }
 
-    template <typename num_t>
-    constexpr num_t pow(num_t base, int64_t exponent) {
-        if (exponent == 0) {
-            return 1;
+    constexpr double pow(double base, int64_t exponent) {
+        double result = 1;
+        if (exponent > 0) {
+            for (int64_t i {0}; i < exponent; i++) {
+                result *= base;
+            }
         }
-        if (exponent == 1) {
-            return base;
-        }
-        num_t result = base;
-        for (int64_t i {1}; i < exponent; i++) {
-            result *= base;
+        else {
+            for (int64_t i {0}; i < (exponent * -1); i++) {
+                result /= base;
+            }
         }
         return result;
     }
@@ -33,8 +32,8 @@ namespace math{
         return applied;
     }
 
-    template <typename... args_t>
-    constexpr float summation(int64_t upper_limit, int64_t n_begin, odin5::util::func_ptr_t<float, int64_t, args_t...> f, args_t... args) {
+    template <typename func_t, typename... args_t>
+    constexpr float summation(int64_t upper_limit, int64_t n_begin, func_t&& f, args_t... args) {
         float sum = 0.f;
         for (int64_t n = n_begin; n <= upper_limit; n++) {
             sum += f(n, args...);

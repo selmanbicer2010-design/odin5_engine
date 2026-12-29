@@ -12,7 +12,7 @@ namespace odin5{
 namespace platform{
 namespace graphics{
 
-    struct surface_key_t : odin5::util::type_safe_int32_wrapper<surface_key_t> { using odin5::util::type_safe_int32_wrapper<surface_key_t>::type_safe_int32_wrapper; };
+    struct surface_key_t : odin5::util::type_safe_int32_wrapper<surface_key_t> { using type_safe_int32_wrapper::type_safe_int32_wrapper; };
 
     struct graphics_create_info {
         std::string application_name = "NONE_SET";

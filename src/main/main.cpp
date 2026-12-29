@@ -1,8 +1,13 @@
 #include <GLFW/glfw3.h>
 #include <glm/ext.hpp>
+#include <glm/ext/matrix_float4x4.hpp>
+#include <glm/ext/matrix_transform.hpp>
+#include <glm/ext/quaternion_float.hpp>
+#include <glm/ext/vector_int2.hpp>
 #include <glm/gtc/epsilon.hpp>
 #include <glm/trigonometric.hpp>
 #include "core/file.hpp"
+#include "core/math/math.hpp"
 #include "core/math/spatial.hpp"
 #include "core/mesh.hpp"
 #include "core/utilities.hpp"
@@ -14,22 +19,7 @@
 #include "platform/window/iwindowapi.hpp"
 #include "platform/window/windowapi.hpp"
 #include "platform/window/windowapienum.hpp"
-#include "core/math/trig.hpp"
-
-struct rigid_body_3d {
-    glm::vec3 position{0.f, 0.f, 0.f};
-    glm::vec3 velocity{0.f, 0.f, 0.f};
-    glm::vec3 acceleration{0.f, 0.f, 0.f};
-    float mass = 1.f;
-    void apply_force(glm::vec3 force) {
-        acceleration += force/mass;
-    }
-    void update() {
-        velocity += acceleration;
-        position += velocity;
-        acceleration = {0.f, 0.f, 0.f};
-    }
-};
+#include "core/math/geometry.hpp"
 
 namespace window = odin5::platform::window;
 namespace win_enm = window::enm;
@@ -102,7 +92,7 @@ void run() {
     });
 
     auto mesh_idx = graphics_api.upload_mesh(odin5::msh::mesh{ .vertices = vertices0, .indices = indices0 });
-    auto image_idx = graphics_api.upload_image(odin5::file::stb::image::load("C:/Users/bicer/Downloads/josephriggs.png", 4));
+    auto image_idx = graphics_api.upload_image(odin5::file::stb::image::load("C:/Users/bicer/Downloads/LITTLE_PERSON_AZARIAH.png", 4));
 
     glm::vec2 mouse_last_pos = window_api.get_mouse_position(canvas.wn_key);
 
@@ -111,22 +101,29 @@ void run() {
 
     camera.transform.position = {0.f, 0.f, 10.f};
 
-    odin5::math::spatial::transform_3d cube_transform;
-
-    window_api.key.connect([&](auto wn, auto key, auto action, auto){
-        if (wn == canvas.wn_key and key == win_enm::input::keys::key_1 and action == win_enm::input::action::press) {
-            cube_transform.position += glm::vec3{1.f, 0.f, 0.f};
-        }
-    });
+    double elapsed_dt = 0;
+    uint32_t elapsed_frames = 0;
+    float s = 0.03f;
 
     runtime_manager.logic_step.connect([&](double dt){
         rendering_context->draw_3d_submit_info.clear();
-        rendering_context->draw_3d_submit_info.push_back({mesh_idx, image_idx, cube_transform});
-        std::println("{}", cube_transform.position.x);
-        float s = 0.03f;
+        elapsed_dt += dt;
+        elapsed_frames++;
 
-        if (window_api.key_state(canvas.wn_key, win_enm::input::keys::q)) camera.fov = glm::mix(camera.fov, glm::radians(60.f), 10.f * dt);
-        else camera.fov = glm::mix(camera.fov, glm::radians(110.f), 10.f * dt);
+        rendering_context->draw_3d_submit_info.push_back({mesh_idx, image_idx, odin5::math::spatial::transform_3d{.position = {0.f, 0.f, 0.f}, .orientation = glm::identity<glm::mat4>(), .scale = {20.f, 20.f, 0.2f}}});
+
+        float x0 = elapsed_frames * 0.01f;
+        int32_t segments = 64;
+        for (int32_t i = 0; i < segments; i++) {
+            auto aaa = (2.f * (segments / 4));
+            rendering_context->draw_3d_submit_info.push_back({mesh_idx, image_idx,
+                odin5::math::spatial::transform_3d{
+                    .position = {odin5::math::geometry::cos(x0 + odin5::math::geometry::pi/aaa * i) * 10.f, odin5::math::geometry::sin(x0 + odin5::math::geometry::pi/aaa * i) * 10.f, 0.f}}
+            });
+        }
+
+
+        camera.fov = window_api.key_state(canvas.wn_key, win_enm::input::keys::q) ? glm::mix(camera.fov, glm::radians(60.f), 10.f * dt) : camera.fov = glm::mix(camera.fov, glm::radians(110.f), 10.f * dt);
 
         glm::vec2 mouse_delta = (window_api.get_mouse_position(canvas.wn_key) - mouse_last_pos) * 0.2f;
 
