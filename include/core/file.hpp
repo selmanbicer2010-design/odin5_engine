@@ -1,8 +1,11 @@
 #pragma once
 #include "core/enum.hpp"
+#include "core/material.hpp"
 #include "core/mesh.hpp"
+#include "core/model.hpp"
 #include "core/utilities.hpp"
 #include <concepts>
+#include <span>
 #include <string>
 #include <vector>
 #include <fstream>
@@ -68,11 +71,12 @@ namespace file{
     namespace stb{
     namespace image{
         [[nodiscard]] odin5::img::image load(odin5::file::detail::file_path_t path, odin5::img::enm::channel_count_t channel_count = 0, odin5::enm::error_ptr_t error_p = nullptr);
+        [[nodiscard]] odin5::img::image load_from_memory(const void* data, uint32_t size, odin5::img::enm::channel_count_t channel_count = odin5::img::enm::channel_count::rgba);
     }
     }
 
     namespace fastgltf{
-        [[nodiscard]] odin5::msh::mesh load(odin5::file::detail::file_path_t path, odin5::enm::error_ptr_t error_p = nullptr);
+        [[nodiscard]] odin5::mdl::model load(odin5::file::detail::file_path_t path, odin5::enm::error_ptr_t error_p = nullptr);
     }
 
 }

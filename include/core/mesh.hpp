@@ -1,4 +1,5 @@
 #pragma once
+#include "core/image.hpp"
 #include "core/math/spatial.hpp"
 #include <vector>
 

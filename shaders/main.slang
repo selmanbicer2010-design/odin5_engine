@@ -1,6 +1,7 @@
 struct push_constants {
     uint texture_index;
     float4x4 model;
+    float4 tint;
 };
 
 struct uniform_buffer {
@@ -40,5 +41,5 @@ vs_output vert_main(vs_input input) {
 
 [shader("fragment")]
 float4 frag_main(vs_output in_vert) : SV_Target {
-    return textures[0].Sample(in_vert.out_uv);
+    return textures[pc.texture_index].Sample(in_vert.out_uv) * pc.tint;
 }

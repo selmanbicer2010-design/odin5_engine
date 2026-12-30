@@ -3,6 +3,7 @@
 #include "core/utilities.hpp"
 #include <cstdint>
 #include <vector>
+#include <glm/glm.hpp>
 
 namespace odin5{
 namespace img{
@@ -29,7 +30,7 @@ namespace img{
     }
 
     struct image {
-        std::vector<uint8_t> pixels{};
+        std::vector<uint8_t> pixels{255, 255, 255, 255};
         uint64_t width{1};
         uint64_t height{1};
         enm::channel_count_t channels{enm::channel_count::rgba};

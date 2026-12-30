@@ -24,7 +24,7 @@ add_executable(odin
     ${CMAKE_CURRENT_SOURCE_DIR}/src/core/file.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/core/math/spatial.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/engine/runtimemanager.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/engine/renderingmanager.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/engine/renderutils.cpp
 )
 
 target_include_directories(odin PRIVATE
@@ -38,3 +38,13 @@ target_link_libraries(odin PRIVATE
     Vulkan::Vulkan
     fastgltf::fastgltf
 )
+
+if (WIN32 AND CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
+    execute_process(
+        COMMAND ${CMAKE_CXX_COMPILER} -print-resource-dir
+        OUTPUT_VARIABLE clang_resource_dir
+        OUTPUT_STRIP_TRAILING_WHITESPACE
+    )
+    file(TO_CMAKE_PATH "${clang_resource_dir}" clang_resource_dir)
+    target_link_libraries(odin PRIVATE "${clang_resource_dir}/lib/windows/clang_rt.builtins-x86_64.lib")
+endif()

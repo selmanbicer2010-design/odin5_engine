@@ -866,7 +866,7 @@ namespace {
             auto& image_buffer_keys = vk_state.resource_manager.images[draw.image_idx];
             uint32_t texture_index = image_buffer_keys.descriptor_texture_index;
 
-            vulkan::push_constants push_constants{texture_index, draw.transform};
+            vulkan::push_constants push_constants{texture_index, draw.transform, draw.tint};
 
             command_buffer.bindVertexBuffers(0, *vertex_buffer, {0});
             command_buffer.bindIndexBuffer(*index_buffer, 0, vk::IndexType::eUint32);
@@ -981,7 +981,7 @@ vulkan::gpu_image::gpu_image(vulkan_state_ref_t vk_state, const gpu_image_create
     img_data = gici.data;
     width = gici.width;
     height = gici.height;
-    channels = gici.data ? gici.data->channels.value : 0;
+    channels = gici.data ? static_cast<uint64_t>(gici.data->channels.value) : 0;
 
 }
 
