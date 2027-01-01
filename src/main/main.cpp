@@ -22,6 +22,8 @@
 #include "platform/window/windowapienum.hpp"
 #include "core/math/geometry.hpp"
 
+#include <random>
+
 namespace window = odin5::platform::window;
 namespace win_enm = window::enm;
 namespace graphics = odin5::platform::graphics;
@@ -34,8 +36,6 @@ void run() {
     auto monitor_size = static_cast<glm::vec2>(window_api.get_monitor_size(window_api.get_main_monitor()));
 
     odin5::engine::rendering_canvas rendering_canvas{runtime_manager, {window_api, graphics_api, { .icon_path = "./image.png", .window_name = "odin_1", .window_size = monitor_size * 0.5f, .window_pos = monitor_size * glm::vec2{0.f, 0.25f} }}};
-    odin5::engine::rendering_canvas rc{runtime_manager, {window_api, graphics_api, { .icon_path = "./image.png", .window_name = "odin_1", .window_size = monitor_size * 0.5f, .window_pos = monitor_size * glm::vec2{0.f, 0.25f} }}};
-
 
     window_api.key.connect([&](auto wn, auto key, auto action, auto){ if (wn == rendering_canvas.canvas.wn_key and key == win_enm::input::keys::escape and action == win_enm::input::action::press) runtime_manager.terminate(); });
 
@@ -45,17 +45,16 @@ void run() {
         }
     });
 
-    odin5::engine::renderable_model portal_gun_model{graphics_api, odin5::file::fastgltf::load("C:/ZedProjects/odin5/hd_portalgun_remastered.glb")};
-
-    glm::vec2 mouse_last_pos = window_api.get_mouse_position(rendering_canvas.canvas.wn_key);
+    odin5::engine::renderable_model portal_gun_model{graphics_api, odin5::file::fastgltf::load("C:/ZedProjects/odin5/portal_cube.glb")};
 
     rendering_canvas.camera.transform.position = {0.f, 0.f, 10.f};
 
-    double elapsed_dt = 0;
-    uint32_t elapsed_frames = 0;
-    float s = 0.03f;
-
     runtime_manager.logic_step.connect([&](double dt){
+        static glm::vec2 mouse_last_pos = window_api.get_mouse_position(rendering_canvas.canvas.wn_key);
+        static double elapsed_dt = 0;
+        static uint32_t elapsed_frames = 0;
+        static float s = 0.03f;
+
         rendering_canvas.draw_3d_submit_info.clear();
         elapsed_dt += dt;
         elapsed_frames++;
@@ -64,14 +63,18 @@ void run() {
             rendering_canvas.draw_3d_submit_info.push_back({rm.mesh_index, rm.image_index, portal_gun_model.transform, rm.tint});
         }
 
-        float x0 = elapsed_frames * 0.01f * (window_api.key_state(rendering_canvas.canvas.wn_key, odin5::platform::window::enm::input::keys::o) ? 10.f : 1.f);
-        int32_t segments = 64;
+        double t = elapsed_dt * 0.01f;
+        int32_t segments = static_cast<int32_t>(odin5::math::pow2(12));
         for (int32_t i = 0; i < segments; i++) {
-            auto aaa = (2.f * (segments / 4));
-            using namespace odin5::math::geometry;
-            auto transform = odin5::math::spatial::transform_3d{.position = {cos(x0 + pi/aaa * i) * 10.f, sin(x0 + pi/aaa * i) * 10.f, 0.f}};
+            auto phase = t + static_cast<double>(i);
+            glm::vec3 position{
+                odin5::math::geometry::cos(phase),
+                odin5::math::geometry::sin(phase),
+                phase
+            };
+            odin5::math::spatial::transform_3d transform{position};
             for (auto& rm : portal_gun_model.renderable_meshes) {
-                rc.draw_3d_submit_info.push_back({rm.mesh_index, rm.image_index, transform, rm.tint});
+                rendering_canvas.draw_3d_submit_info.push_back({rm.mesh_index, rm.image_index, transform, {odin5::math::mod(elapsed_dt, 1.f), odin5::math::mod(2 * elapsed_dt, 1.f), odin5::math::mod(3 * elapsed_dt, 1.f), 1.f}});
             }
         }
 

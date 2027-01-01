@@ -42,6 +42,7 @@ odin5::engine::renderable_model::renderable_model(odin5::platform::graphics::act
             auto& material = model.materials[material_index];
             renderable_mesh.image_index = (gp_api.upload_image(material.image));
             renderable_mesh.tint = material.tint;
+            uploaded_images.emplace(material_index, std::pair{renderable_mesh.image_index, renderable_mesh.tint});
         }
     }
 }

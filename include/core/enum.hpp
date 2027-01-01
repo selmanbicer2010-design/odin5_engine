@@ -36,7 +36,7 @@ namespace enm{
     #if defined(ODIN5_DEBUG)
     constexpr build_mode_t active_build_mode = build_mode_identifiers::debug;
     #elif defined(ODIN5_RELEASE)
-    conconstexpr build_mode_t active_build_mode = build_mode_ibuild_mode_identifiers::release;
+    constexpr build_mode_t active_build_mode = build_mode_identifiers::release;
     #endif
 
     struct error_t : odin5::util::type_safe_int32_wrapper<error_t> { using odin5::util::type_safe_int32_wrapper<error_t>::type_safe_int32_wrapper; };
