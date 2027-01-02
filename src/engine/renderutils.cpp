@@ -1,25 +1,26 @@
 #include "engine/renderutils.hpp"
 #include "platform/graphics/igraphicsapi.hpp"
+#include "platform/renderwindow.hpp"
 #include <glm/common.hpp>
 #include <unordered_map>
 
-odin5::engine::rendering_canvas::rendering_canvas(odin5::engine::runtime_manager& rt_manager, odin5::platform::canvas&& cv) : canvas(std::move(cv)) {
-    auto framebuffer_resize_callback_id = canvas.wn_api->framebuffer_resize.do_and_connect(canvas.wn_key, canvas.wn_api->get_framebuffer_size(canvas.wn_key), [this](auto key, glm::ivec2 framebuffer_size){
-        if (key == canvas.wn_key) {
-            camera.aspect = canvas.wn_api->get_framebuffer_aspect_ratio(canvas.wn_key);
-            canvas.gp_api->set_viewport_and_scissor(canvas.sf_key, glm::vec4{0.f, 0.f, framebuffer_size});
-            canvas.gp_api->framebuffer_resized(canvas.sf_key);
+odin5::engine::scene_view::scene_view(odin5::engine::runtime_manager& rt_manager, odin5::platform::render_window&& cv) : render_window(std::move(cv)) {
+    auto framebuffer_resize_callback_id = render_window.wn_api->framebuffer_resize.do_and_connect(render_window.wn_key, render_window.wn_api->get_framebuffer_size(render_window.wn_key), [this](auto key, glm::ivec2 framebuffer_size){
+        if (key == render_window.wn_key) {
+            camera.aspect = render_window.wn_api->get_framebuffer_aspect_ratio(render_window.wn_key);
+            render_window.gp_api->set_viewport_and_scissor(render_window.sf_key, glm::vec4{0.f, 0.f, framebuffer_size});
+            render_window.gp_api->framebuffer_resized(render_window.sf_key);
         };
     });
 
     auto render_step_callback_id = rt_manager.render_step.connect([this]{
-        canvas.gp_api->set_proj_3d(canvas.sf_key, camera.proj());
-        canvas.gp_api->set_view_3d(canvas.sf_key, camera.view());
-        canvas.gp_api->draw(canvas.sf_key, draw_3d_submit_info);
+        render_window.gp_api->set_proj_3d(render_window.sf_key, camera.proj());
+        render_window.gp_api->set_view_3d(render_window.sf_key, camera.view());
+        render_window.gp_api->draw(render_window.sf_key, draw_3d_submit_info);
     });
 
-    canvas.on_destroy.once([this, &rt_manager, framebuffer_resize_callback_id, render_step_callback_id]{
-        canvas.wn_api->framebuffer_resize.disconnect(framebuffer_resize_callback_id);
+    render_window.on_destroy.once([this, &rt_manager, framebuffer_resize_callback_id, render_step_callback_id]{
+        render_window.wn_api->framebuffer_resize.disconnect(framebuffer_resize_callback_id);
         rt_manager.render_step.disconnect(render_step_callback_id);
     });
 }

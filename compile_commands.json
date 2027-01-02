@@ -1,50 +1,50 @@
 [
 {
   "directory": "C:/ZedProjects/odin5/build/debug",
-  "command": "\"C:\\Program Files\\LLVM\\bin\\clang++.exe\" -DFASTGLTF_USE_64BIT_FLOAT=0 -DGLFW_DLL -IC:/ZedProjects/odin5/include -isystem C:/ZedProjects/odin5/build/debug/vcpkg_installed/x64-windows/include -DODIN5_DEBUG -Wall -Wextra -Wconversion -Wshadow -g -O0 -g -Xclang -gcodeview -std=c++23 -D_DEBUG -D_DLL -D_MT -Xclang --dependent-lib=msvcrtd -o CMakeFiles\\odin.dir\\src\\main\\main.cpp.obj -c C:\\ZedProjects\\odin5\\src\\main\\main.cpp",
+  "command": "\"C:\\Program Files\\LLVM\\bin\\clang++.exe\" -DFASTGLTF_USE_64BIT_FLOAT=0 -DGLFW_DLL -IC:/ZedProjects/odin5/include -isystem C:/ZedProjects/odin5/build/debug/vcpkg_installed/x64-windows/include -DODIN5_DEBUG -Wall -Wextra -Wconversion -Wshadow -g -fconstexpr-steps=100000000 -O0 -g -Xclang -gcodeview -std=c++23 -D_DEBUG -D_DLL -D_MT -Xclang --dependent-lib=msvcrtd -o CMakeFiles\\odin.dir\\src\\main\\main.cpp.obj -c C:\\ZedProjects\\odin5\\src\\main\\main.cpp",
   "file": "C:/ZedProjects/odin5/src/main/main.cpp",
   "output": "C:/ZedProjects/odin5/build/debug/CMakeFiles/odin.dir/src/main/main.cpp.obj"
 },
 {
   "directory": "C:/ZedProjects/odin5/build/debug",
-  "command": "\"C:\\Program Files\\LLVM\\bin\\clang++.exe\" -DFASTGLTF_USE_64BIT_FLOAT=0 -DGLFW_DLL -IC:/ZedProjects/odin5/include -isystem C:/ZedProjects/odin5/build/debug/vcpkg_installed/x64-windows/include -DODIN5_DEBUG -Wall -Wextra -Wconversion -Wshadow -g -O0 -g -Xclang -gcodeview -std=c++23 -D_DEBUG -D_DLL -D_MT -Xclang --dependent-lib=msvcrtd -o CMakeFiles\\odin.dir\\src\\main\\impl.cpp.obj -c C:\\ZedProjects\\odin5\\src\\main\\impl.cpp",
+  "command": "\"C:\\Program Files\\LLVM\\bin\\clang++.exe\" -DFASTGLTF_USE_64BIT_FLOAT=0 -DGLFW_DLL -IC:/ZedProjects/odin5/include -isystem C:/ZedProjects/odin5/build/debug/vcpkg_installed/x64-windows/include -DODIN5_DEBUG -Wall -Wextra -Wconversion -Wshadow -g -fconstexpr-steps=100000000 -O0 -g -Xclang -gcodeview -std=c++23 -D_DEBUG -D_DLL -D_MT -Xclang --dependent-lib=msvcrtd -o CMakeFiles\\odin.dir\\src\\main\\impl.cpp.obj -c C:\\ZedProjects\\odin5\\src\\main\\impl.cpp",
   "file": "C:/ZedProjects/odin5/src/main/impl.cpp",
   "output": "C:/ZedProjects/odin5/build/debug/CMakeFiles/odin.dir/src/main/impl.cpp.obj"
 },
 {
   "directory": "C:/ZedProjects/odin5/build/debug",
-  "command": "\"C:\\Program Files\\LLVM\\bin\\clang++.exe\" -DFASTGLTF_USE_64BIT_FLOAT=0 -DGLFW_DLL -IC:/ZedProjects/odin5/include -isystem C:/ZedProjects/odin5/build/debug/vcpkg_installed/x64-windows/include -DODIN5_DEBUG -Wall -Wextra -Wconversion -Wshadow -g -O0 -g -Xclang -gcodeview -std=c++23 -D_DEBUG -D_DLL -D_MT -Xclang --dependent-lib=msvcrtd -o CMakeFiles\\odin.dir\\src\\platform\\graphics\\vulkangraphicsapi.cpp.obj -c C:\\ZedProjects\\odin5\\src\\platform\\graphics\\vulkangraphicsapi.cpp",
+  "command": "\"C:\\Program Files\\LLVM\\bin\\clang++.exe\" -DFASTGLTF_USE_64BIT_FLOAT=0 -DGLFW_DLL -IC:/ZedProjects/odin5/include -isystem C:/ZedProjects/odin5/build/debug/vcpkg_installed/x64-windows/include -DODIN5_DEBUG -Wall -Wextra -Wconversion -Wshadow -g -fconstexpr-steps=100000000 -O0 -g -Xclang -gcodeview -std=c++23 -D_DEBUG -D_DLL -D_MT -Xclang --dependent-lib=msvcrtd -o CMakeFiles\\odin.dir\\src\\platform\\graphics\\vulkangraphicsapi.cpp.obj -c C:\\ZedProjects\\odin5\\src\\platform\\graphics\\vulkangraphicsapi.cpp",
   "file": "C:/ZedProjects/odin5/src/platform/graphics/vulkangraphicsapi.cpp",
   "output": "C:/ZedProjects/odin5/build/debug/CMakeFiles/odin.dir/src/platform/graphics/vulkangraphicsapi.cpp.obj"
 },
 {
   "directory": "C:/ZedProjects/odin5/build/debug",
-  "command": "\"C:\\Program Files\\LLVM\\bin\\clang++.exe\" -DFASTGLTF_USE_64BIT_FLOAT=0 -DGLFW_DLL -IC:/ZedProjects/odin5/include -isystem C:/ZedProjects/odin5/build/debug/vcpkg_installed/x64-windows/include -DODIN5_DEBUG -Wall -Wextra -Wconversion -Wshadow -g -O0 -g -Xclang -gcodeview -std=c++23 -D_DEBUG -D_DLL -D_MT -Xclang --dependent-lib=msvcrtd -o CMakeFiles\\odin.dir\\src\\platform\\window\\glfwwindowapi.cpp.obj -c C:\\ZedProjects\\odin5\\src\\platform\\window\\glfwwindowapi.cpp",
+  "command": "\"C:\\Program Files\\LLVM\\bin\\clang++.exe\" -DFASTGLTF_USE_64BIT_FLOAT=0 -DGLFW_DLL -IC:/ZedProjects/odin5/include -isystem C:/ZedProjects/odin5/build/debug/vcpkg_installed/x64-windows/include -DODIN5_DEBUG -Wall -Wextra -Wconversion -Wshadow -g -fconstexpr-steps=100000000 -O0 -g -Xclang -gcodeview -std=c++23 -D_DEBUG -D_DLL -D_MT -Xclang --dependent-lib=msvcrtd -o CMakeFiles\\odin.dir\\src\\platform\\window\\glfwwindowapi.cpp.obj -c C:\\ZedProjects\\odin5\\src\\platform\\window\\glfwwindowapi.cpp",
   "file": "C:/ZedProjects/odin5/src/platform/window/glfwwindowapi.cpp",
   "output": "C:/ZedProjects/odin5/build/debug/CMakeFiles/odin.dir/src/platform/window/glfwwindowapi.cpp.obj"
 },
 {
   "directory": "C:/ZedProjects/odin5/build/debug",
-  "command": "\"C:\\Program Files\\LLVM\\bin\\clang++.exe\" -DFASTGLTF_USE_64BIT_FLOAT=0 -DGLFW_DLL -IC:/ZedProjects/odin5/include -isystem C:/ZedProjects/odin5/build/debug/vcpkg_installed/x64-windows/include -DODIN5_DEBUG -Wall -Wextra -Wconversion -Wshadow -g -O0 -g -Xclang -gcodeview -std=c++23 -D_DEBUG -D_DLL -D_MT -Xclang --dependent-lib=msvcrtd -o CMakeFiles\\odin.dir\\src\\core\\file.cpp.obj -c C:\\ZedProjects\\odin5\\src\\core\\file.cpp",
+  "command": "\"C:\\Program Files\\LLVM\\bin\\clang++.exe\" -DFASTGLTF_USE_64BIT_FLOAT=0 -DGLFW_DLL -IC:/ZedProjects/odin5/include -isystem C:/ZedProjects/odin5/build/debug/vcpkg_installed/x64-windows/include -DODIN5_DEBUG -Wall -Wextra -Wconversion -Wshadow -g -fconstexpr-steps=100000000 -O0 -g -Xclang -gcodeview -std=c++23 -D_DEBUG -D_DLL -D_MT -Xclang --dependent-lib=msvcrtd -o CMakeFiles\\odin.dir\\src\\core\\file.cpp.obj -c C:\\ZedProjects\\odin5\\src\\core\\file.cpp",
   "file": "C:/ZedProjects/odin5/src/core/file.cpp",
   "output": "C:/ZedProjects/odin5/build/debug/CMakeFiles/odin.dir/src/core/file.cpp.obj"
 },
 {
   "directory": "C:/ZedProjects/odin5/build/debug",
-  "command": "\"C:\\Program Files\\LLVM\\bin\\clang++.exe\" -DFASTGLTF_USE_64BIT_FLOAT=0 -DGLFW_DLL -IC:/ZedProjects/odin5/include -isystem C:/ZedProjects/odin5/build/debug/vcpkg_installed/x64-windows/include -DODIN5_DEBUG -Wall -Wextra -Wconversion -Wshadow -g -O0 -g -Xclang -gcodeview -std=c++23 -D_DEBUG -D_DLL -D_MT -Xclang --dependent-lib=msvcrtd -o CMakeFiles\\odin.dir\\src\\core\\math\\spatial.cpp.obj -c C:\\ZedProjects\\odin5\\src\\core\\math\\spatial.cpp",
+  "command": "\"C:\\Program Files\\LLVM\\bin\\clang++.exe\" -DFASTGLTF_USE_64BIT_FLOAT=0 -DGLFW_DLL -IC:/ZedProjects/odin5/include -isystem C:/ZedProjects/odin5/build/debug/vcpkg_installed/x64-windows/include -DODIN5_DEBUG -Wall -Wextra -Wconversion -Wshadow -g -fconstexpr-steps=100000000 -O0 -g -Xclang -gcodeview -std=c++23 -D_DEBUG -D_DLL -D_MT -Xclang --dependent-lib=msvcrtd -o CMakeFiles\\odin.dir\\src\\core\\math\\spatial.cpp.obj -c C:\\ZedProjects\\odin5\\src\\core\\math\\spatial.cpp",
   "file": "C:/ZedProjects/odin5/src/core/math/spatial.cpp",
   "output": "C:/ZedProjects/odin5/build/debug/CMakeFiles/odin.dir/src/core/math/spatial.cpp.obj"
 },
 {
   "directory": "C:/ZedProjects/odin5/build/debug",
-  "command": "\"C:\\Program Files\\LLVM\\bin\\clang++.exe\" -DFASTGLTF_USE_64BIT_FLOAT=0 -DGLFW_DLL -IC:/ZedProjects/odin5/include -isystem C:/ZedProjects/odin5/build/debug/vcpkg_installed/x64-windows/include -DODIN5_DEBUG -Wall -Wextra -Wconversion -Wshadow -g -O0 -g -Xclang -gcodeview -std=c++23 -D_DEBUG -D_DLL -D_MT -Xclang --dependent-lib=msvcrtd -o CMakeFiles\\odin.dir\\src\\engine\\runtimemanager.cpp.obj -c C:\\ZedProjects\\odin5\\src\\engine\\runtimemanager.cpp",
+  "command": "\"C:\\Program Files\\LLVM\\bin\\clang++.exe\" -DFASTGLTF_USE_64BIT_FLOAT=0 -DGLFW_DLL -IC:/ZedProjects/odin5/include -isystem C:/ZedProjects/odin5/build/debug/vcpkg_installed/x64-windows/include -DODIN5_DEBUG -Wall -Wextra -Wconversion -Wshadow -g -fconstexpr-steps=100000000 -O0 -g -Xclang -gcodeview -std=c++23 -D_DEBUG -D_DLL -D_MT -Xclang --dependent-lib=msvcrtd -o CMakeFiles\\odin.dir\\src\\engine\\runtimemanager.cpp.obj -c C:\\ZedProjects\\odin5\\src\\engine\\runtimemanager.cpp",
   "file": "C:/ZedProjects/odin5/src/engine/runtimemanager.cpp",
   "output": "C:/ZedProjects/odin5/build/debug/CMakeFiles/odin.dir/src/engine/runtimemanager.cpp.obj"
 },
 {
   "directory": "C:/ZedProjects/odin5/build/debug",
-  "command": "\"C:\\Program Files\\LLVM\\bin\\clang++.exe\" -DFASTGLTF_USE_64BIT_FLOAT=0 -DGLFW_DLL -IC:/ZedProjects/odin5/include -isystem C:/ZedProjects/odin5/build/debug/vcpkg_installed/x64-windows/include -DODIN5_DEBUG -Wall -Wextra -Wconversion -Wshadow -g -O0 -g -Xclang -gcodeview -std=c++23 -D_DEBUG -D_DLL -D_MT -Xclang --dependent-lib=msvcrtd -o CMakeFiles\\odin.dir\\src\\engine\\renderingmanager.cpp.obj -c C:\\ZedProjects\\odin5\\src\\engine\\renderingmanager.cpp",
-  "file": "C:/ZedProjects/odin5/src/engine/renderingmanager.cpp",
-  "output": "C:/ZedProjects/odin5/build/debug/CMakeFiles/odin.dir/src/engine/renderingmanager.cpp.obj"
+  "command": "\"C:\\Program Files\\LLVM\\bin\\clang++.exe\" -DFASTGLTF_USE_64BIT_FLOAT=0 -DGLFW_DLL -IC:/ZedProjects/odin5/include -isystem C:/ZedProjects/odin5/build/debug/vcpkg_installed/x64-windows/include -DODIN5_DEBUG -Wall -Wextra -Wconversion -Wshadow -g -fconstexpr-steps=100000000 -O0 -g -Xclang -gcodeview -std=c++23 -D_DEBUG -D_DLL -D_MT -Xclang --dependent-lib=msvcrtd -o CMakeFiles\\odin.dir\\src\\engine\\renderutils.cpp.obj -c C:\\ZedProjects\\odin5\\src\\engine\\renderutils.cpp",
+  "file": "C:/ZedProjects/odin5/src/engine/renderutils.cpp",
+  "output": "C:/ZedProjects/odin5/build/debug/CMakeFiles/odin.dir/src/engine/renderutils.cpp.obj"
 }
 ]

@@ -2,15 +2,17 @@
 #include "core/math/spatial.hpp"
 #include "core/model.hpp"
 #include "engine/runtimemanager.hpp"
-#include "platform/canvas.hpp"
+#include "platform/renderwindow.hpp"
 #include "platform/graphics/graphicsapi.hpp"
 #include "platform/graphics/igraphicsapi.hpp"
 
 namespace odin5{
 namespace engine{
-    struct rendering_canvas {
-        rendering_canvas(odin5::engine::runtime_manager& rt_manager, odin5::platform::canvas&& cv);
-        odin5::platform::canvas canvas;
+    struct scene_view {
+        scene_view(const scene_view&) = delete;
+        scene_view& operator=(const scene_view&) = delete;
+        scene_view(odin5::engine::runtime_manager& rt_manager, odin5::platform::render_window&& cv);
+        odin5::platform::render_window render_window;
         odin5::math::spatial::camera_3d camera{};
         odin5::platform::graphics::draw_3d_submit_info_t draw_3d_submit_info{};
     };

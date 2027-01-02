@@ -55,7 +55,9 @@ namespace event{
         }
 
         callback_type disconnect(connection_type connection) {
-            auto cb = callbacks[connection.value];
+            auto* found = callbacks.find(connection.value);
+            if (!found) return {};
+            auto cb = std::move(*found);
             callbacks.erase(connection.value);
             return cb;
         }
@@ -99,16 +101,18 @@ namespace event{
         connection_type once(callback_type&& cb, int64_t order) {
             connection_type handle = callbacks.next_handle();
             callbacks.push_back({[this, cb, handle](const args_t&... args) mutable {
-                callbacks.erase(handle);
+                callbacks.erase(handle.value);
                 cb(args...);
             }, order});
             return handle;
         }
 
         callback_type disconnect(connection_type connection) {
-            auto cb = callbacks[connection];
+            auto* found = callbacks.find(connection.value);
+            if (!found) return {};
+            auto cb = std::move(*found);
             callbacks.erase(connection.value);
-            return cb.callback;
+            return cb;
         }
 
         void fire(const args_t&... args) {

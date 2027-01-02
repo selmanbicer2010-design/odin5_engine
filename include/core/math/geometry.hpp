@@ -70,7 +70,7 @@ namespace geometry{
 
     namespace compile_time { // stuff generated at compile time... for speed...
         namespace detail {
-            constexpr int64_t N = static_cast<int64_t>(pow2(10));
+            constexpr int64_t N = static_cast<int64_t>(pow2(13));
             constexpr double trig_period = 2*constants::π;
             constexpr double step = trig_period/static_cast<double>(N);
             constexpr double r_step = static_cast<double>(N)/trig_period;

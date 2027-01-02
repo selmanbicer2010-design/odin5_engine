@@ -8,7 +8,7 @@
 
 namespace odin5{
 namespace platform{
-    class canvas {
+    class render_window {
     public:
         odin5::platform::window::window_create_info wci;
         static constexpr int32_t invalid_api_key = -10;
@@ -17,20 +17,20 @@ namespace platform{
         odin5::platform::window::window_key_t wn_key{invalid_api_key};
         odin5::platform::graphics::surface_key_t sf_key{invalid_api_key};
         odin5::event::basic_event<> on_destroy;
-        canvas(odin5::platform::window::active_window_api& wn_api, odin5::platform::graphics::active_graphics_api& gp_api, odin5::platform::window::window_create_info wci) {
+        render_window(odin5::platform::window::active_window_api& wn_api, odin5::platform::graphics::active_graphics_api& gp_api, odin5::platform::window::window_create_info wci) {
             this->wci = wci;
             this->wn_api = &wn_api;
             this->gp_api = &gp_api;
             wn_key = wn_api.create_window(wci);
             sf_key = gp_api.create_surface(wn_key);
         }
-        canvas(const canvas& other) {
+        render_window(const render_window& other) {
             wn_api = other.wn_api;
             gp_api = other.gp_api;
             wn_key = wn_api->create_window(other.wci);
             sf_key = gp_api->create_surface(wn_key);
         }
-        canvas(canvas&& other) {
+        render_window(render_window&& other) {
             wci = std::move(other.wci);
             wn_api = other.wn_api;
             gp_api = other.gp_api;
@@ -48,7 +48,7 @@ namespace platform{
                 sf_key = invalid_api_key;
             }
         }
-        ~canvas() {
+        ~render_window() {
             destroy();
         }
 
